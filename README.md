@@ -41,6 +41,9 @@ Das Script:
   `8080`): `/ws` und `/ws/` → WebSocket-Proxy, `/socket.io/` und `/` →
   Gunicorn; Webhook-URL-Geheimnisse werden nicht mitgeloggt,
   `client_max_body_size 100m`,
+- injiziert über nginx `sub_filter` ein kleines Mobile-Schutz-CSS
+  (`/__openalgo_mobile.css`: `overflow-x: clip`, `overscroll-behavior-x: none`,
+  Touch-Ziele ≥ 40 px unter 768 px) in `index.html`,
 - legt den Systembenutzer `openalgo` an (Dienst läuft **nicht** als root),
   setzt Rechte (`keys/` 700, `.env` 600, DB-Dateien 600),
   `openalgo.service` (`Restart=always`, `After=network-online.target`) und
@@ -194,9 +197,50 @@ normalen Install-Aufruf automatisch aktualisiert statt doppelt angelegt.
   nginx-Routing `/ws`→8765 und `/`→5000, PORT/VERSION, Update erhält
   Secrets/Broker-Keys/DB/Strategien und aktualisiert URL/Port.
 - **ShellCheck** (`-S warning`): Host- und In-Container-Script sauber.
-- **Live-Test** (ProxSmartHome, veröffentlichter One-Liner): wird nach dem
-  Deployment hier mit Datum, CT-ID, IP, Exit-Codes, Reboot- und Update-Test
-  sowie Mobile-Check eingetragen.
+- **Playwright-Mobile-Check** (`harness/ui_check.py`): Setup-, Login- und
+  Home-Seite bei 320/360/375/390/414/430 px – kein horizontales Scrollen,
+  `html/body overflow-x: clip`, `overscroll-behavior-x: none`, Inputs ≥ 16 px,
+  Touch-Ziele ≥ 40 px, keine JS-Fehler.
+
+### Live-Test-Nachweis
+
+**Real auf Proxmox VE 9.1.1 getestet (2026-12-22, ProxSmartHome 10.120.1.11):**
+
+- Frischer Install über den veröffentlichten One-Liner (`install/openalgo.sh`,
+  v1.0.1, Commit `21afdfa`, Raw-URL HTTP 200, SHA-256 identisch) → **Exit 0**
+- Storage `local` (Thin-Pool `local-lvm` unter 25-%-Reserve, daher `local`
+  mit 16,3 GB frei), Template `debian-13-standard_13.6-1_amd64.tar.zst`
+- CT **113** `openalgo`, `10.120.1.95:8080`, 2 vCPU / 2048 MB RAM / 12 GB Disk,
+  `unprivileged: 1`, `onboot: 1`, `features: nesting=1,keyctl=1`
+- OpenAlgo **2.0.4.4** (Upstream-Commit `3256a8b`), Installation ~4,5 min
+  (uv: 209 Pakete, ~1,3 GB Repo+venv, 2,4 GB Disk belegt, ~470 MB RAM idle)
+- `systemctl is-active openalgo` = `active`, `nginx` = `active`; Ports:
+  `nginx 0.0.0.0:8080`, `gunicorn 127.0.0.1:5000`, `websocket_proxy 127.0.0.1:8765`
+- `GET /` = `200` (OpenAlgo-Frontend), `GET /auth/check-setup` = `200`
+  (`needs_setup: true`), Socket.IO-Handshake über nginx = `200`
+  (`upgrades: ["websocket"]`), `/__openalgo_mobile.css` = `200 text/css`
+- Rechte: `.env` `600 openalgo:openalgo`, `keys/` `700 openalgo:openalgo`
+- **Reboot-Test** (`pct reboot 113`): nach 6 s wieder `active` + HTTP 200,
+  IP `10.120.1.95` unverändert, `.env`-SHA-256 unverändert, `onboot: 1`
+- **Update-Test** (`--update` über denselben veröffentlichten One-Liner):
+  **Exit 0**, `.env`-SHA-256 und `db/openalgo.db` unverändert (Secrets, DB
+  erhalten), Commit unverändert, Services + HTTP 200 grün
+- **UI-Mobile-Check**: 0 Probleme bei 320/360/375/390/414/430 px auf
+  `/setup`, `/login` und `/` (Screenshots 320/390 px geprüft)
+- Die Live-Instanz bleibt auf CT 113 laufen; der erste Admin-Account wird
+  unter `http://10.120.1.95:8080/setup` angelegt.
+
+Live-Fixes aus den Testläufen (bereits in v1.0.1):
+1. `9e6b4a9` – `/usr/local/bin` im inneren `PATH` ergänzen (`pct exec` liefert
+   eine minimale PATH ohne uv-Verzeichnis → „uv konnte nicht installiert werden“).
+2. `c45d5f8` – Mobile-Schutz-CSS per nginx `sub_filter` injiziert
+   (`overflow-x: clip`, `overscroll-behavior-x: none`, Touch-Ziele ≥ 40 px);
+   Readiness-Wartezeit auf 240 s erhöht (Erststart ~100 s durch Font-Cache/DB-Init).
+3. `9861c01` – überflüssiges `sub_filter_types text/html` entfernt
+   (Default, beseitigt nginx-Warnung „duplicate MIME type“).
+4. `21afdfa` – Verifikation pollt transient `000` während der Worker-Init-Phase
+   mit 10-s-Timeouts statt einmaligem 5-s-Check (Update-Test war dadurch
+   zunächst rot, danach grün).
 
 ## Dateien
 
@@ -205,6 +249,7 @@ install/openalgo.sh          # Host-Installer (Ziel des One-Liners)
 deploy/openalgo.service      # systemd-Unit (Referenz, Installer schreibt sie)
 deploy/nginx-openalgo.conf   # nginx-Reverse-Proxy (Referenz)
 deploy/env.reference         # .env-Felder, die der Installer setzt
+deploy/mobile.css            # Mobile-Schutz-CSS (nginx sub_filter)
 harness/run.sh               # Mock-Harness (296 Assertions)
 harness/ui_check.py          # Playwright-Mobile-Check gegen die Live-UI
 ```
