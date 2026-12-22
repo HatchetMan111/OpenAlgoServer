@@ -1040,7 +1040,6 @@ server {
         proxy_set_header Accept-Encoding "";
         sub_filter '</head>' '<link rel="stylesheet" href="/__openalgo_mobile.css">\n</head>';
         sub_filter_once on;
-        sub_filter_types text/html;
         proxy_read_timeout 300s;
         proxy_connect_timeout 300s;
         proxy_send_timeout 300s;
