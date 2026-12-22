@@ -2,7 +2,7 @@
 # =============================================================================
 #  OpenAlgo – Proxmox VE One-Click Installer (LXC)
 #  Upstream: https://github.com/marketcalls/openalgo (AGPL-3.0)
-#  Repo:     https://github.com/HatchetMan111/OpenAlgo-Proxmox
+#  Repo:     https://github.com/HatchetMan111/OpenAlgoServer
 #
 #  Installiert OpenAlgo (Flask + React 19, 39 Broker-Plugins, Python-Strategie-
 #  Host, Flow-Builder, Options-/Portfolio-Tools) nativ in einem unprivilegierten
@@ -14,7 +14,7 @@
 #    - systemd-Service openalgo.service + nginx.service, onboot=1
 #
 #  Einzeiler (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)"
 #
 #  Optionen (direkt hinter dem schließenden Anführungszeichen):
 #    ... " --update   |   ... " --status   |   ... " --uninstall   |   ... " --debug
@@ -29,7 +29,7 @@ APP_SLUG="openalgo"
 SERVICE_NAME="openalgo"
 INSTALL_DIR="/opt/openalgo"
 REPO_OWNER="HatchetMan111"
-REPO_NAME="OpenAlgo-Proxmox"
+REPO_NAME="OpenAlgoServer"
 
 UPSTREAM_OWNER="marketcalls"
 UPSTREAM_NAME="openalgo"
@@ -38,7 +38,7 @@ UPSTREAM_BRANCH="${UPSTREAM_BRANCH:-main}"
 UPSTREAM_GIT_URL="https://github.com/${UPSTREAM_OWNER}/${UPSTREAM_NAME}.git"
 
 # shellcheck disable=SC2016  # Absicht: Literal für Ausgabe/Hinweise
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)"'
 
 # ── Defaults (per Env/CLI überschreibbar) ────────────────────────────────────
 APP_PORT="${PORT:-8080}"
@@ -923,7 +923,7 @@ printf '%s\n' "$PORT" > "$INSTALL_DIR/PORT"
 # Mobile-Schutzregeln (nginx sub_filter injiziert den Link in index.html):
 # kein horizontales Scrollen der Seite, Touch-Ziele >= 40px auf Phones.
 cat > /opt/openalgo-mobile.css <<'CSS'
-/* OpenAlgo-Proxmox: mobile safeguards (via nginx sub_filter eingebunden) */
+/* OpenAlgoServer: mobile safeguards (via nginx sub_filter eingebunden) */
 html, body { overflow-x: clip; overscroll-behavior-x: none; }
 @media (max-width: 767px) {
   a[href], button, [role="button"] { min-height: 40px; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  🧪 OpenAlgo-Proxmox – Mock-Harness
+#  🧪 OpenAlgoServer – Mock-Harness
 #  Testet install/openalgo.sh End-to-End gegen eine gemockte Proxmox-Umgebung:
 #   - `unshare -rm` mappt den Harness-User auf root (EUID-Prüfung des Scripts)
 #   - pct/qm/pveam/pvesm/pvesh/curl auf dem Host sind Mocks
@@ -868,7 +868,7 @@ PORT_FILE="$MK/opt/openalgo/PORT"
 VERSION_FILE="$MK/opt/openalgo/VERSION"
 
 echo "════════════════════════════════════════════════════════════"
-echo " 🧪 OpenAlgo-Proxmox Mock-Harness – $(date +%H:%M:%S)"
+echo " 🧪 OpenAlgoServer Mock-Harness – $(date +%H:%M:%S)"
 echo "════════════════════════════════════════════════════════════"
 
 # ══════════════════════════ A. Hilfe & Validierung ══════════════════════════

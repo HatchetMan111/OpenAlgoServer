@@ -1,4 +1,4 @@
-# OpenAlgo-Proxmox · OpenAlgo Proxmox-Installer
+# OpenAlgoServer · OpenAlgo Proxmox-Installer
 
 Selbstgehostetes **OpenAlgo** – die quelloffene Trading-Plattform für Algo-,
 Options- und diskretionären Handel – als **unprivilegierter LXC-Container** auf
@@ -10,7 +10,7 @@ Upstream: [`marketcalls/openalgo`](https://github.com/marketcalls/openalgo)
 ## Installation (Proxmox-Host, root)
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)"
 ```
 
 Das Script:
@@ -56,7 +56,7 @@ Update-/Status-/Deinstall-Befehle aus.
 Alles hinter dem schließenden Anführungszeichen (mit `--` als Trenner):
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)" -- --non-interactive --id 150
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)" -- --non-interactive --id 150
 ```
 
 | Option | Wirkung | Default |
@@ -136,13 +136,13 @@ Python 3.12 + venv (~1,5–2 GB), uv-Cache (~0,2–0,5 GB); Laufzeitdaten
 
 ```bash
 # Update über denselben veröffentlichten One-Liner (Git + venv-Deps, Daten bleiben)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)" -- --update
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)" -- --update
 
 # Status (findet den CT über Hostname oder --id)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)" -- --status
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)" -- --status
 
 # Deinstallation (stoppt und löscht den CT inkl. Daten)
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgo-Proxmox/main/install/openalgo.sh)" -- --uninstall
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/OpenAlgoServer/main/install/openalgo.sh)" -- --uninstall
 ```
 
 Beim `--update` bleiben `.env` (Secrets, Broker-Konfiguration), `db/`,

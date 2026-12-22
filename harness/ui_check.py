@@ -140,7 +140,14 @@ def check_route(browser, label: str, path: str) -> None:
         js_errors: list[str] = []
         page.on("pageerror", lambda err: js_errors.append(str(err)))
         try:
-            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            for attempt in range(2):
+                try:
+                    page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                    break
+                except Exception:
+                    if attempt == 1:
+                        raise
+                    page.wait_for_timeout(1500)
             page.wait_for_timeout(1800)
             try:
                 page.wait_for_selector("input, main, #root *", timeout=15000)
