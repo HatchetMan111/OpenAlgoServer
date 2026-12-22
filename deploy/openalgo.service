@@ -1,0 +1,27 @@
+[Unit]
+Description=OpenAlgo Trading Platform (Gunicorn + WebSocket-Proxy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openalgo
+Group=openalgo
+WorkingDirectory=/opt/openalgo
+Environment="HOME=/opt/openalgo/tmp"
+Environment="TMPDIR=/opt/openalgo/tmp"
+Environment="NUMBA_CACHE_DIR=/opt/openalgo/tmp/numba_cache"
+Environment="LLVMLITE_TMPDIR=/opt/openalgo/tmp"
+Environment="MPLCONFIGDIR=/opt/openalgo/tmp/matplotlib"
+Environment="OPENBLAS_NUM_THREADS=2"
+Environment="OMP_NUM_THREADS=2"
+Environment="MKL_NUM_THREADS=2"
+Environment="NUMEXPR_NUM_THREADS=2"
+Environment="NUMBA_NUM_THREADS=2"
+ExecStart=/bin/bash /opt/openalgo/install/openalgo-gunicorn.sh --venv /opt/openalgo/.venv --bind 127.0.0.1:5000 --log-level info
+Restart=always
+RestartSec=5
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
