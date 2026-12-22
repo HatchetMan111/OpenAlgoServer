@@ -1,0 +1,6 @@
+/* OpenAlgo-Proxmox: mobile safeguards (via nginx sub_filter eingebunden) */
+html, body { overflow-x: clip; overscroll-behavior-x: none; }
+@media (max-width: 767px) {
+  a[href], button, [role="button"] { min-height: 40px; }
+  a[href="https://www.openalgo.in"] { display: inline-flex; align-items: center; }
+}

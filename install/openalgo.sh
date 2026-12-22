@@ -920,6 +920,18 @@ printf '%s\n' "$PORT" > "$INSTALL_DIR/PORT"
   echo "updated_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > "$INSTALL_DIR/VERSION"
 
+# Mobile-Schutzregeln (nginx sub_filter injiziert den Link in index.html):
+# kein horizontales Scrollen der Seite, Touch-Ziele >= 40px auf Phones.
+cat > /opt/openalgo-mobile.css <<'CSS'
+/* OpenAlgo-Proxmox: mobile safeguards (via nginx sub_filter eingebunden) */
+html, body { overflow-x: clip; overscroll-behavior-x: none; }
+@media (max-width: 767px) {
+  a[href], button, [role="button"] { min-height: 40px; }
+  a[href="https://www.openalgo.in"] { display: inline-flex; align-items: center; }
+}
+CSS
+chmod 644 /opt/openalgo-mobile.css
+
 # ── systemd-Unit ─────────────────────────────────────────────────────────────
 cat > "$UNIT_FILE" <<UNIT
 [Unit]
@@ -966,6 +978,13 @@ server {
     error_log /var/log/nginx/openalgo_error.log;
 
     client_max_body_size 100m;
+
+    # Mobile-Schutz-CSS (von sub_filter in index.html eingebunden)
+    location = /__openalgo_mobile.css {
+        alias /opt/openalgo-mobile.css;
+        default_type text/css;
+        add_header Cache-Control "public, max-age=86400";
+    }
 
     # WebSocket-Proxy (Markt-/Order-Streams)
     location = /ws {
@@ -1018,6 +1037,10 @@ server {
     location / {
         proxy_pass http://127.0.0.1:${INTERNAL_PORT};
         proxy_http_version 1.1;
+        proxy_set_header Accept-Encoding "";
+        sub_filter '</head>' '<link rel="stylesheet" href="/__openalgo_mobile.css">\n</head>';
+        sub_filter_once on;
+        sub_filter_types text/html;
         proxy_read_timeout 300s;
         proxy_connect_timeout 300s;
         proxy_send_timeout 300s;
@@ -1052,7 +1075,7 @@ systemctl restart openalgo.service
 systemctl restart nginx.service
 
 READY=0
-for _i in $(seq 1 90); do
+for _i in $(seq 1 120); do
   CODE="$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/auth/check-setup" 2>/dev/null || true)"
   if [[ "$CODE" == "200" ]]; then READY=1; break; fi
   sleep 2
