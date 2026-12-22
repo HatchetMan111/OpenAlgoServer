@@ -282,6 +282,11 @@ case "$cmd" in
           case "$a" in http://*|https://*) url="$a" ;; esac
           prev="$a"
         done
+        if [[ -f "$HS/pct_curl_once_fail" && ! -f "$HS/pct_curl_failed_once" ]]; then
+          touch "$HS/pct_curl_failed_once"
+          if [[ "$fmt" == *"%{http_code}"* ]]; then printf '000'; fi
+          exit 7
+        fi
         if [[ -f "$HS/inner_curl_fail" ]]; then
           if [[ "$fmt" == *"%{http_code}"* ]]; then printf '000'; fi
           exit 7
@@ -1165,6 +1170,14 @@ run --non-interactive --id 250
 assert_nonzero
 assert_out "Health-Check vom Host nicht erreichbar"
 assert_no_calls "pct destroy 250"
+
+t "B20b transientes 000 im Container-Check → Retry gelingt"
+reset_state
+touch "$STATE/pct_curl_once_fail"
+run --non-interactive --id 250
+assert_exit 0
+assert_out "Web-UI im Container: HTTP 200"
+assert_file "$STATE/pct_curl_failed_once"
 
 t "B21 falsche Startseite → Fehler"
 reset_state

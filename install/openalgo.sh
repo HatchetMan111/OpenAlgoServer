@@ -23,7 +23,7 @@
 set -Eeuo pipefail
 
 # ── Metadaten ────────────────────────────────────────────────────────────────
-INSTALLER_VERSION="1.0.0"
+INSTALLER_VERSION="1.0.1"
 APP_NAME="OpenAlgo"
 APP_SLUG="openalgo"
 SERVICE_NAME="openalgo"
@@ -1075,7 +1075,7 @@ systemctl restart nginx.service
 
 READY=0
 for _i in $(seq 1 120); do
-  CODE="$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/auth/check-setup" 2>/dev/null || true)"
+  CODE="$(curl -s --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/auth/check-setup" 2>/dev/null || true)"
   if [[ "$CODE" == "200" ]]; then READY=1; break; fi
   sleep 2
 done
@@ -1132,7 +1132,14 @@ verify_installation() {
     die "Service nginx ist nicht aktiv (Status: ${active:-unbekannt})."
   fi
 
-  code=$(pct exec "$id" -- curl -sL --max-time 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${APP_PORT}/auth/check-setup" 2>/dev/null || true)
+  # Der erste 200er kann kommen, während der Worker noch Hintergrund-Init
+  # macht; deshalb mehrfach mit großzügigem Timeout prüfen statt einmalig.
+  code="000"
+  for ((i = 1; i <= 30; i++)); do
+    code=$(pct exec "$id" -- curl -sL --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:${APP_PORT}/auth/check-setup" 2>/dev/null || true)
+    [[ "$code" == "200" ]] && break
+    sleep 2
+  done
   if [[ "$code" == "200" ]]; then
     ok "Web-UI im Container: HTTP 200 (/auth/check-setup, Port ${APP_PORT})"
   else
@@ -1142,7 +1149,7 @@ verify_installation() {
   body="$TMP_DIR/verify-health.json"
   code="000"
   for ((i = 1; i <= 30; i++)); do
-    code=$(curl -sL --max-time 8 -o "$body" -w '%{http_code}' "http://${ip}:${APP_PORT}/auth/check-setup" 2>/dev/null || true)
+    code=$(curl -sL --max-time 10 -o "$body" -w '%{http_code}' "http://${ip}:${APP_PORT}/auth/check-setup" 2>/dev/null || true)
     [[ "$code" == "200" ]] && break
     sleep 2
   done

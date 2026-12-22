@@ -186,7 +186,7 @@ normalen Install-Aufruf automatisch aktualisiert statt doppelt angelegt.
 
 ## Tests
 
-- **Mock-Harness** (`harness/run.sh`): **284 Assertions grün** – Host-Seite
+- **Mock-Harness** (`harness/run.sh`): **296 Assertions grün** – Host-Seite
   (Argumente/Validierung, Storage-/Template-Auswahl inkl. Reserve-Regel und
   Architektur, `pct create`-Argumente, Fehlerketten, Update/Status/Uninstall)
   und das In-Container-Script läuft **echt** in einem Mock-Root (apt/uv/git/
@@ -205,6 +205,6 @@ install/openalgo.sh          # Host-Installer (Ziel des One-Liners)
 deploy/openalgo.service      # systemd-Unit (Referenz, Installer schreibt sie)
 deploy/nginx-openalgo.conf   # nginx-Reverse-Proxy (Referenz)
 deploy/env.reference         # .env-Felder, die der Installer setzt
-harness/run.sh               # Mock-Harness (284 Assertions)
+harness/run.sh               # Mock-Harness (296 Assertions)
 harness/ui_check.py          # Playwright-Mobile-Check gegen die Live-UI
 ```
