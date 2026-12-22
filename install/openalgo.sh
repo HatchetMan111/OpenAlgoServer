@@ -762,6 +762,8 @@ set -Eeuo pipefail
 trap 'echo "✘ Setup-Fehler: Exit $? in Zeile $LINENO: $BASH_COMMAND" >&2' ERR
 export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C
+# pct exec setzt eine minimale PATH ohne /usr/local/bin – dorthin installiert uv.
+export PATH="/usr/local/bin:/usr/local/sbin:${PATH}"
 
 err()  { echo "✘ $1" >&2; }
 die()  { err "$1"; exit 1; }
